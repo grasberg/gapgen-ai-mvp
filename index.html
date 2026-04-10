@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B2B Proposal Gen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full bg-white rounded-xl shadow-lg p-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Opportunity Gap Generator</h1>
+        <p class="text-gray-600 mb-8">Turn a company URL into a high-converting personalized pitch.</p>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Company URL</label>
+                <input type="url" id="url" placeholder="https://company.com" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Your Service</label>
+                <input type="text" id="service" placeholder="AI Automation, SEO Audit, etc." class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+            <button onclick="generate()" id="btn" class="w-full bg-indigo-600 text-white font-semibold py-3 rounded-md hover:bg-indigo-700 transition-colors">
+                Generate Proposal
+            </button>
+        </div>
+
+        <div id="result-container" class="mt-8 hidden">
+            <h2 class="text-lg font-semibold text-gray-900 mb-2">Your Personalized Pitch:</h2>
+            <div id="result" class="p-4 bg-gray-100 rounded-md whitespace-pre-wrap text-gray-800 border border-gray-200"></div>
+            <button onclick="copyText()" class="mt-4 text-sm text-indigo-600 hover:underline">Copy to Clipboard</button>
+        </div>
+    </div>
+
+    <script>
+        async function generate() {
+            const url = document.getElementById('url').value;
+            const service = document.getElementById('service').value;
+            const btn = document.getElementById('btn');
+            const resCont = document.getElementById('result-container');
+            const resDiv = document.getElementById('result');
+
+            if(!url || !service) return alert('Please fill all fields');
+
+            btn.disabled = true;
+            btn.innerText = 'Analyzing & Generating...';
+            resCont.classList.add('hidden');
+
+            try {
+                const response = await fetch('/generate-proposal', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({url, agency_service: service})
+                });
+                const data = await response.json();
+                resDiv.innerText = data.proposal;
+                resCont.classList.remove('hidden');
+            } catch (e) {
+                alert('Error generating proposal. Check console.');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Generate Proposal';
+            }
+        }
+
+        function copyText() {
+            const text = document.getElementById('result').innerText;
+            navigator.clipboard.writeText(text);
+            alert('Copied!');
+        }
+    </script>
+</body>
+</html>
